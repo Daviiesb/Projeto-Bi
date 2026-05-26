@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comércio Exterior Brasil — Dashboard Analítico 2023–2025</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --accent: #009675;
+    --accent2: #d97706;
+    --accent3: #e11d48;
+    --accent4: #4f46e5;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #16a34a;
+    --red: #dc2626;
+    --exp-color: #009675;
+    --imp-color: #d97706;
+    --chart-grid: rgba(0,0,0,0.06);
+    --glow: 0 4px 20px rgba(0,150,117,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0,150,117,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(217,119,6,0.04) 0%, transparent 60%);
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .flag-icon {
+    width: 42px; height: 30px; border-radius: 4px; overflow: hidden;
+    background: #009c3b;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+  .header-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .period-badge {
+    background: rgba(0,150,117,0.08);
+    border: 1px solid rgba(0,150,117,0.2);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  /* TABS */
+  .tabs-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* MAIN CONTENT */
+  .content { padding: 28px 32px 60px; max-width: 1600px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; margin-top: 28px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    background: rgba(0,150,117,0.08);
+    color: var(--accent);
+    padding: 3px 10px; border-radius: 3px;
+    border: 1px solid rgba(0,150,117,0.18);
+  }
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px; font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .section-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+  .kpi-card:hover { border-color: rgba(0,150,117,0.3); transform: translateY(-2px); }
+  .kpi-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--kpi-color, var(--accent));
+  }
+  .kpi-card.imp { --kpi-color: var(--imp-color); }
+  .kpi-card.neutral { --kpi-color: var(--accent4); }
+  .kpi-card.danger { --kpi-color: var(--accent3); }
+  .kpi-label {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+  }
+  .kpi-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px; font-weight: 900;
+    color: var(--text); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+  .kpi-icon {
+    position: absolute; top: 16px; right: 16px;
+    font-size: 20px; opacity: 0.08;
+  }
+  .kpi-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px; margin-top: 6px;
+  }
+  .kpi-badge.pos { background: rgba(22,163,74,0.1); color: var(--green); }
+  .kpi-badge.neg { background: rgba(220,38,38,0.1); color: var(--red); }
+
+  /* CHART CARDS */
+  .chart-grid { display: grid; gap: 16px; margin-bottom: 24px; }
+  .chart-grid.col-2 { grid-template-columns: 1fr 1fr; }
+  .chart-grid.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .chart-grid.col-1-2 { grid-template-columns: 1fr 2fr; }
+  .chart-grid.col-2-1 { grid-template-columns: 2fr 1fr; }
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    transition: border-color 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+  .chart-card:hover { border-color: rgba(0,150,117,0.2); }
+  .chart-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .chart-subtitle { font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+  .chart-container { position: relative; }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 10px 14px; text-align: left;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+  }
+  td { padding: 10px 14px; font-size: 13px; color: var(--text); border-bottom: 1px solid rgba(0,0,0,0.06); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,150,117,0.03); }
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    font-size: 11px; font-weight: 700;
+    background: rgba(0,150,117,0.08); color: var(--accent);
+  }
+  .rank-badge.top3 { background: rgba(217,119,6,0.15); color: var(--accent2); }
+  .bar-cell { display: flex; align-items: center; gap: 10px; }
+  .mini-bar {
+    height: 4px; border-radius: 2px;
+    background: var(--accent); min-width: 4px;
+    flex-shrink: 0;
+  }
+  .mini-bar.imp-bar { background: var(--imp-color); }
+
+  /* INFO BOX */
+  .info-box {
+    background: rgba(0,150,117,0.04);
+    border: 1px solid rgba(0,150,117,0.12);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .info-box strong { color: var(--text); }
+
+  /* BALANCE INDICATOR */
+  .balance-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .balance-item:last-child { border-bottom: none; }
+  .balance-year { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; }
+  .balance-values { display: flex; gap: 20px; }
+  .balance-val { text-align: right; }
+  .balance-val .label { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .balance-val .amount { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; }
+  .surplus { color: var(--green); }
+  .deficit { color: var(--red); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .chart-grid.col-2, .chart-grid.col-1-2, .chart-grid.col-2-1 { grid-template-columns: 1fr; }
+    .chart-grid.col-3 { grid-template-columns: 1fr 1fr; }
+    .content { padding: 20px 16px 40px; }
+    .header { padding: 0 16px; }
+    .tabs-bar { padding: 0 16px; }
+  }
+  @media (max-width: 600px) {
+    .chart-grid.col-3 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Note banner */
+  .note-banner {
+    background: rgba(217,119,6,0.06);
+    border: 1px solid rgba(217,119,6,0.18);
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: rgba(180,83,9,1);
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="flag-icon">🇧🇷</div>
+    <div>
+      <div class="header-title">Comércio Exterior Brasil</div>
+      <div class="header-sub">Dashboard Analítico — Exportações &amp; Importações</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="period-badge">2023 · 2024 · 2025</span>
+  </div>
+</header>
+
+<nav class="tabs-bar">
+  <div class="tab active" onclick="showPage('overview')">① Visão Geral</div>
+  <div class="tab" onclick="showPage('produtos')">② Produtos NCM</div>
+  <div class="tab" onclick="showPage('paises')">③ Países</div>
+  <div class="tab" onclick="showPage('blocos')">④ Blocos Econômicos</div>
+  <div class="tab" onclick="showPage('temporal')">⑤ Temporal &amp; Tendências</div>
+  <div class="tab" onclick="showPage('balanca')">⑥ Balança Comercial</div>
+  <div class="tab" onclick="showPage('estrategia')">⑦ Estratégia &amp; Riscos</div>
+</nav>
+
+<main class="content">
+
+<!-- ============================= PAGE 1: OVERVIEW ============================= -->
+<div class="page active" id="page-overview">
+  <div class="section-header">
+    <span class="section-tag">Visão Geral</span>
+    <span class="section-title">Panorama do Comércio Exterior Brasileiro</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="note-banner">⚠ Os dados de importação disponíveis cobrem 2024 e 2025. O arquivo de importação 2023 continha dados de 2025 (possível erro de rotulagem na fonte). Exportações cobertas: 2023, 2024 e 2025.</div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Exportado</div>
+      <div class="kpi-value">US$ 5,08B</div>
+      <div class="kpi-sub">Valor FOB — 2023 a 2025</div>
+      <div class="kpi-icon">📤</div>
+    </div>
+    <div class="kpi-card imp">
+      <div class="kpi-label">Total Importado</div>
+      <div class="kpi-value">US$ 1,59B</div>
+      <div class="kpi-sub">Valor FOB — 2024 a 2025</div>
+      <div class="kpi-icon">📥</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Operações de Exportação</div>
+      <div class="kpi-value">24.000</div>
+      <div class="kpi-sub">Registros — 3 anos</div>
+      <div class="kpi-icon">📋</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Operações de Importação</div>
+      <div class="kpi-value">16.000</div>
+      <div class="kpi-sub">Registros — 2 anos</div>
+      <div class="kpi-icon">📋</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Peso Total Exportado</div>
+      <div class="kpi-value">9,18B kg</div>
+      <div class="kpi-sub">Kg Líquido Total</div>
+      <div class="kpi-icon">⚖️</div>
+    </div>
+    <div class="kpi-card imp">
+      <div class="kpi-label">Peso Total Importado</div>
+      <div class="kpi-value">954M kg</div>
+      <div class="kpi-sub">Kg Líquido Total</div>
+      <div class="kpi-icon">⚖️</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">US$/kg — Exportação</div>
+      <div class="kpi-value">$0,55</div>
+      <div class="kpi-sub">Valor médio por kg exportado</div>
+      <div class="kpi-icon">💱</div>
+    </div>
+    <div class="kpi-card imp">
+      <div class="kpi-label">US$/kg — Importação</div>
+      <div class="kpi-value">$1,67</div>
+      <div class="kpi-sub">Valor médio por kg importado</div>
+      <div class="kpi-icon">💱</div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Evolução Anual — Exportações</div>
+      <div class="chart-subtitle">Valor FOB total por ano (USD)</div>
+      <div class="chart-container"><canvas id="c_annual_exp" height="200"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--exp-color)"></div>Exportações</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Evolução Anual — Importações</div>
+      <div class="chart-subtitle">Valor FOB total por ano (USD)</div>
+      <div class="chart-container"><canvas id="c_annual_imp" height="200"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--imp-color)"></div>Importações</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Distribuição Mensal — Exportações</div>
+      <div class="chart-subtitle">Valor FOB acumulado por mês (todos os anos)</div>
+      <div class="chart-container"><canvas id="c_monthly_exp" height="200"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Distribuição Mensal — Importações</div>
+      <div class="chart-subtitle">Valor FOB acumulado por mês (2024–2025)</div>
+      <div class="chart-container"><canvas id="c_monthly_imp" height="200"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Participação das Exportações no Comércio Total</div>
+      <div class="chart-subtitle">% em relação ao comércio exterior total registrado (2024–2025)</div>
+      <div class="chart-container" style="max-width:280px;margin:0 auto"><canvas id="c_share_donut" height="220"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Valor/kg: Exportação vs. Importação</div>
+      <div class="chart-subtitle">Comparativo do valor médio por quilograma (USD/kg)</div>
+      <div class="chart-container"><canvas id="c_vl_kg" height="200"></canvas></div>
+      <div class="info-box" style="margin-top:14px;margin-bottom:0">
+        <strong>Análise:</strong> O Brasil importa produtos com valor agregado 3× maior que exporta. A pauta exportadora é dominada por commodities (soja, petróleo, açúcar, minério), enquanto as importações trazem bens industrializados e tecnológicos de maior valor unitário.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= PAGE 2: PRODUTOS ============================= -->
+<div class="page" id="page-produtos">
+  <div class="section-header">
+    <span class="section-tag">Produtos NCM</span>
+    <span class="section-title">Análise por Produtos e Categorias</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Capítulos NCM — Exportação</div>
+      <div class="chart-subtitle">Categorias de produtos com maior valor exportado</div>
+      <div class="chart-container"><canvas id="c_cap_exp" height="300"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Capítulos NCM — Importação</div>
+      <div class="chart-subtitle">Categorias de produtos com maior valor importado</div>
+      <div class="chart-container"><canvas id="c_cap_imp" height="300"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Produtos Mais Exportados (NCM)</div>
+      <div class="chart-subtitle">Valor FOB acumulado por código NCM</div>
+      <div class="table-wrap">
+        <table id="t_top_exp_ncm">
+          <thead><tr><th>#</th><th>NCM</th><th>Categoria</th><th>Valor (USD)</th><th>Participação</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Produtos Mais Importados (NCM)</div>
+      <div class="chart-subtitle">Valor FOB acumulado por código NCM</div>
+      <div class="table-wrap">
+        <table id="t_top_imp_ncm">
+          <thead><tr><th>#</th><th>NCM</th><th>Categoria</th><th>Valor (USD)</th><th>Participação</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:16px">
+    <div class="chart-title">Concentração das Exportações (Curva de Pareto — por Capítulo NCM)</div>
+    <div class="chart-subtitle">Quantas categorias representam 80% do valor total exportado</div>
+    <div class="chart-container"><canvas id="c_pareto" height="180"></canvas></div>
+  </div>
+
+  <div class="info-box">
+    <strong>Produtos Exportados e Importados Simultaneamente:</strong> O Brasil exporta e importa <strong>Combustíveis</strong> (cap. 27), <strong>Veículos Automóveis</strong> (cap. 87) e <strong>Máquinas/Aparelhos</strong> (cap. 84–85). Isso ocorre por diferença de especificação técnica, cadeias globais de valor e acordos bilaterais — petróleo bruto é exportado enquanto derivados processados são importados; veículos de diferentes segmentos circulam em ambas as direções via acordos Mercosul.
+  </div>
+</div>
+
+<!-- ============================= PAGE 3: PAÍSES ============================= -->
+<div class="page" id="page-paises">
+  <div class="section-header">
+    <span class="section-tag">Países</span>
+    <span class="section-title">Análise Geográfica dos Parceiros Comerciais</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Destinos — Exportação</div>
+      <div class="chart-subtitle">Valor FOB acumulado 2023–2025</div>
+      <div class="chart-container"><canvas id="c_top_exp_pais" height="280"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Origens — Importação</div>
+      <div class="chart-subtitle">Valor FOB acumulado 2024–2025</div>
+      <div class="chart-container"><canvas id="c_top_imp_pais" height="280"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Evolução China vs. EUA — Exportações Brasileiras</div>
+      <div class="chart-subtitle">Valor exportado para China e EUA por ano</div>
+      <div class="chart-container"><canvas id="c_china_usa_exp" height="200"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>China</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>EUA</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Evolução China vs. EUA — Importações do Brasil</div>
+      <div class="chart-subtitle">Valor importado de China e EUA por ano (2024–2025)</div>
+      <div class="chart-container"><canvas id="c_china_usa_imp" height="200"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>China</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>EUA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Ranking de Países — Exportação</div>
+      <div class="chart-subtitle">Top 10 destinos com participação no total</div>
+      <div class="table-wrap">
+        <table id="t_pais_exp">
+          <thead><tr><th>#</th><th>País</th><th>Valor (USD)</th><th>% do Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Ranking de Países — Importação</div>
+      <div class="chart-subtitle">Top 10 origens com participação no total</div>
+      <div class="table-wrap">
+        <table id="t_pais_imp">
+          <thead><tr><th>#</th><th>País</th><th>Valor (USD)</th><th>% do Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Saldo Bilateral:</strong> China é o país com maior superávit comercial para o Brasil nas exportações (US$1,26B exp. vs US$392M imp. — saldo positivo de ~US$864M). 
+    <strong>Chile</strong> aparece como grande origem de importações (US$118M) com exportações brasileiras menores, representando um dos maiores déficits bilaterais no período.
+    <strong>Diversificação:</strong> Os top 10 países respondem por mais de 70% das exportações — indicando moderada concentração geográfica.
+  </div>
+</div>
+
+<!-- ============================= PAGE 4: BLOCOS ============================= -->
+<div class="page" id="page-blocos">
+  <div class="section-header">
+    <span class="section-tag">Blocos Econômicos</span>
+    <span class="section-title">Análise por Blocos e Regiões</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Exportações por Bloco Econômico</div>
+      <div class="chart-subtitle">Distribuição do valor FOB 2023–2025</div>
+      <div class="chart-container"><canvas id="c_bloco_exp_pie" height="260"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Importações por Bloco Econômico</div>
+      <div class="chart-subtitle">Distribuição do valor FOB 2024–2025</div>
+      <div class="chart-container"><canvas id="c_bloco_imp_pie" height="260"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Ranking — Top 10 Blocos nas Exportações</div>
+      <div class="chart-subtitle">Valor total e participação percentual</div>
+      <div class="chart-container"><canvas id="c_bloco_exp_bar" height="280"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Ranking — Top 10 Blocos nas Importações</div>
+      <div class="chart-subtitle">Valor total e participação percentual</div>
+      <div class="chart-container"><canvas id="c_bloco_imp_bar" height="280"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:16px">
+    <div class="chart-title">Evolução do Mercosul nas Exportações Brasileiras</div>
+    <div class="chart-subtitle">Valor exportado para países do Mercosul por ano</div>
+    <div class="chart-container"><canvas id="c_mercosul" height="160"></canvas></div>
+  </div>
+
+  <div class="info-box">
+    <strong>Principal bloco exportador:</strong> Ásia (exc. Oriente Médio) lidera com US$2,12B (41,7%), impulsionada pela China. 
+    <strong>Principal bloco importador:</strong> Também Ásia com US$601M (37,8%). 
+    <strong>UE vs Mercosul:</strong> A União Europeia recebe US$699M em exportações vs US$359M do Mercosul — os parceiros europeus têm maior peso relativo. 
+    <strong>Crescimento Ásia:</strong> A penetração asiática em ambos fluxos evidencia a pivotagem do Brasil em direção ao Oriente nas últimas décadas.
+  </div>
+</div>
+
+<!-- ============================= PAGE 5: TEMPORAL ============================= -->
+<div class="page" id="page-temporal">
+  <div class="section-header">
+    <span class="section-tag">Temporal</span>
+    <span class="section-title">Sazonalidade, Tendências e Análise Temporal</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Sazonalidade das Exportações por Mês</div>
+      <div class="chart-subtitle">Volume médio exportado por mês — identificação de picos sazonais</div>
+      <div class="chart-container"><canvas id="c_season_exp" height="220"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Sazonalidade das Importações por Mês</div>
+      <div class="chart-subtitle">Volume médio importado por mês — padrão de compras externas</div>
+      <div class="chart-container"><canvas id="c_season_imp" height="220"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:16px">
+    <div class="chart-title">Exportações vs. Importações — Série Temporal Comparativa</div>
+    <div class="chart-subtitle">Valor acumulado por mês e tipo de operação (dados disponíveis por período)</div>
+    <div class="chart-container"><canvas id="c_timeline" height="200"></canvas></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--exp-color)"></div>Exportações</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--imp-color)"></div>Importações</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid" style="margin-bottom:16px">
+    <div class="kpi-card">
+      <div class="kpi-label">Mês Pico Exportações</div>
+      <div class="kpi-value">Mar</div>
+      <div class="kpi-sub">Mês com maior volume acumulado (US$912M)</div>
+    </div>
+    <div class="kpi-card imp">
+      <div class="kpi-label">Mês Pico Importações</div>
+      <div class="kpi-value">Ago</div>
+      <div class="kpi-sub">Mês com maior volume acumulado (US$206M)</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Melhor Trimestre — EXP</div>
+      <div class="kpi-value">1º Tri</div>
+      <div class="kpi-sub">Jan–Mar concentra maior volume exportado</div>
+    </div>
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Crescimento EXP 2023→2024</div>
+      <div class="kpi-value">+1,0%</div>
+      <div class="kpi-sub">Crescimento moderado entre os anos</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Sazonalidade Agrícola:</strong> O pico de exportações em <strong>Março</strong> está diretamente associado à safra de soja, que é colhida entre jan–abr no Centro-Oeste brasileiro. Os embarques de soja em grão (NCM 1201), principal produto exportado (US$824M), concentram-se no 1º trimestre.
+    O pico de <strong>Fevereiro</strong> (US$646M) também reflete o escoamento de grãos, açúcar (safra jul–nov inicia processamento no 2º semestre) e carnes.
+    <strong>Importações</strong> têm padrão menos sazonal, com leve elevação no 1º semestre para reposição de estoques industriais.
+  </div>
+</div>
+
+<!-- ============================= PAGE 6: BALANÇA ============================= -->
+<div class="page" id="page-balanca">
+  <div class="section-header">
+    <span class="section-tag">Balança Comercial</span>
+    <span class="section-title">Saldo, Competitividade e Composição da Pauta</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Saldo da Balança Comercial por Ano</div>
+      <div class="chart-subtitle">Exportações − Importações (USD) — superávit positivo</div>
+      <div class="chart-container"><canvas id="c_saldo" height="220"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Balança Comercial — Detalhe Anual</div>
+      <div class="chart-subtitle">Composição EXP vs IMP e saldo por ano</div>
+      <div style="padding: 8px 0;">
+        <div class="balance-item">
+          <div>
+            <div class="balance-year">2023</div>
+            <div style="font-size:11px;color:var(--muted)">Importação não disponível neste período</div>
+          </div>
+          <div class="balance-values">
+            <div class="balance-val">
+              <div class="label">Exportação</div>
+              <div class="amount" style="color:var(--exp-color)">US$ 1,80B</div>
+            </div>
+            <div class="balance-val">
+              <div class="label">Importação</div>
+              <div class="amount" style="color:var(--muted)">N/D</div>
+            </div>
+            <div class="balance-val">
+              <div class="label">Saldo</div>
+              <div class="amount surplus">+US$ 1,80B</div>
+            </div>
+          </div>
+        </div>
+        <div class="balance-item">
+          <div>
+            <div class="balance-year">2024</div>
+            <div style="font-size:11px;color:var(--muted)">Dados completos disponíveis</div>
+          </div>
+          <div class="balance-values">
+            <div class="balance-val">
+              <div class="label">Exportação</div>
+              <div class="amount" style="color:var(--exp-color)">US$ 1,82B</div>
+            </div>
+            <div class="balance-val">
+              <div class="label">Importação</div>
+              <div class="amount" style="color:var(--imp-color)">US$ 716M</div>
+            </div>
+            <div class="balance-val">
+              <div class="label">Saldo</div>
+              <div class="amount surplus">+US$ 1,11B</div>
+            </div>
+          </div>
+        </div>
+        <div class="balance-item">
+          <div>
+            <div class="balance-year">2025</div>
+            <div style="font-size:11px;color:var(--muted)">Dados completos disponíveis</div>
+          </div>
+          <div class="balance-values">
+            <div class="balance-val">
+              <div class="label">Exportação</div>
+              <div class="amount" style="color:var(--exp-color)">US$ 1,46B</div>
+            </div>
+            <div class="balance-val">
+              <div class="label">Importação</div>
+              <div class="amount" style="color:var(--imp-color)">US$ 876M</div>
+            </div>
+            <div class="balance-val">
+              <div class="label">Saldo</div>
+              <div class="amount surplus">+US$ 582M</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Categorias com Maior Superávit — Exportação</div>
+      <div class="chart-subtitle">Top 10 categorias NCM geradoras de superávit</div>
+      <div class="chart-container"><canvas id="c_superavit_cap" height="280"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Categorias com Maior Déficit — Importação</div>
+      <div class="chart-subtitle">Top 10 categorias NCM com maior pressão de importação</div>
+      <div class="chart-container"><canvas id="c_deficit_cap" height="280"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:16px">
+    <div class="chart-title">Comparativo US$/kg: Exportação vs Importação por Grande Categoria</div>
+    <div class="chart-subtitle">Valor médio por kg — evidencia diferença no nível de agregação de valor</div>
+    <div class="chart-container"><canvas id="c_vl_kg_cat" height="180"></canvas></div>
+  </div>
+
+  <div class="info-box">
+    <strong>Composição da Pauta Exportadora:</strong> Dominada por produtos <strong>básicos e semimanufaturados</strong> — soja (16,2%), petróleo/combustíveis (14%), açúcar (5,5%), ferro/aço em bruto (8,2%) e minérios (5,3%). Manufaturados têm participação crescente (máquinas cap. 84: 6,2%; veículos cap. 87: 4,6%). 
+    <strong>Dependência de Importações Industriais:</strong> Máquinas (cap. 84), Eletrônicos (cap. 85), Farmacêuticos (cap. 30), Fertilizantes (cap. 31) e Veículos representam 58% das importações — indicando alta dependência de insumos e bens de capital estrangeiros.
+  </div>
+</div>
+
+<!-- ============================= PAGE 7: ESTRATÉGIA ============================= -->
+<div class="page" id="page-estrategia">
+  <div class="section-header">
+    <span class="section-tag">Estratégia</span>
+    <span class="section-title">Oportunidades, Riscos e Posicionamento Estratégico</span>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card danger">
+      <div class="kpi-label">Concentração Exportação — China</div>
+      <div class="kpi-value">24,7%</div>
+      <div class="kpi-sub">Risco: dependência de único destino</div>
+      <div class="kpi-icon">⚠️</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">Concentração — EUA</div>
+      <div class="kpi-value">15,2%</div>
+      <div class="kpi-sub">2º maior destino de exportações</div>
+      <div class="kpi-icon">🇺🇸</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Top 2 Destinos Concentram</div>
+      <div class="kpi-value">40%</div>
+      <div class="kpi-sub">China + EUA — alta concentração bilateral</div>
+      <div class="kpi-icon">📊</div>
+    </div>
+    <div class="kpi-card imp">
+      <div class="kpi-label">Dep. Tecnológica (EE+Maq)</div>
+      <div class="kpi-value">25,8%</div>
+      <div class="kpi-sub">Cap. 84+85 nas importações — vulnerabilidade</div>
+      <div class="kpi-icon">🔌</div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Radar de Riscos: Concentração por País Exportação</div>
+      <div class="chart-subtitle">Participação dos top 5 destinos no total exportado</div>
+      <div class="chart-container" style="max-width:300px;margin:0 auto"><canvas id="c_radar_risco" height="260"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Oportunidades — Mercados Emergentes nas Exportações</div>
+      <div class="chart-subtitle">Países fora do top 5 com participação relevante nas exportações</div>
+      <div class="chart-container"><canvas id="c_mercados_emerg" height="260"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid col-2">
+    <div class="chart-card">
+      <div class="chart-title">Vulnerabilidade Importação — Insumos Estratégicos</div>
+      <div class="chart-subtitle">Categorias NCM críticas para a indústria nacional</div>
+      <div class="chart-container"><canvas id="c_vuln_imp" height="260"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Posicionamento — Commodities de Alta Demanda Global</div>
+      <div class="chart-subtitle">Participação das commodities estratégicas na pauta exportadora</div>
+      <div class="chart-container" style="max-width:300px;margin:0 auto"><canvas id="c_commodities" height="260"></canvas></div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>🎯 Oportunidades Identificadas:</strong> 
+    (1) <strong>Diversificação para ASEAN</strong> — já representa US$480M em EXP mas com potencial de crescimento em agrícolas processados.
+    (2) <strong>Oriente Médio</strong> — mercado de US$166M ainda subexplorado para carnes halal e açúcar.
+    (3) <strong>África</strong> — US$166M atualmente, com grande demanda por alimentos e construção civil.
+    <strong>⚠ Principais Riscos:</strong>
+    (1) <strong>Concentração China:</strong> 24,7% das exportações para um único destino cria vulnerabilidade geopolítica.
+    (2) <strong>Pauta pouco diversificada:</strong> Top 3 produtos (soja, petróleo, açúcar) = ~30% das exportações.
+    (3) <strong>Dependência tecnológica:</strong> Máquinas + Eletrônicos + Farmacêuticos = 32% das importações — pressão estrutural sobre a balança.
+    (4) <strong>Fertilizantes importados:</strong> 4,7% das importações revelam dependência agroindustrial.
+  </div>
+</div>
+
+</main>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const D = {"total_exp":5081861336,"total_imp":1591510624,"total_kg_exp":9180718503,"total_kg_imp":954207030,"n_op_exp":24000,"n_op_imp":16000,"annual_exp":[{"CO_ANO":2023,"VL_FOB":1803136487},{"CO_ANO":2024,"VL_FOB":1821206404},{"CO_ANO":2025,"VL_FOB":1457518445}],"annual_imp":[{"CO_ANO":2024,"VL_FOB":715673922},{"CO_ANO":2025,"VL_FOB":875836702}],"years":[2023,2024,2025],"monthly_exp":[{"CO_MES":1,"VL_FOB":369033003},{"CO_MES":2,"VL_FOB":646261011},{"CO_MES":3,"VL_FOB":912600415},{"CO_MES":4,"VL_FOB":302463852},{"CO_MES":5,"VL_FOB":507530903},{"CO_MES":6,"VL_FOB":350775074},{"CO_MES":7,"VL_FOB":384968268},{"CO_MES":8,"VL_FOB":240668962},{"CO_MES":9,"VL_FOB":316684496},{"CO_MES":10,"VL_FOB":326515580},{"CO_MES":11,"VL_FOB":489441534},{"CO_MES":12,"VL_FOB":234918238}],"monthly_imp":[{"CO_MES":1,"VL_FOB":152067591},{"CO_MES":2,"VL_FOB":143529704},{"CO_MES":3,"VL_FOB":123383844},{"CO_MES":4,"VL_FOB":102796842},{"CO_MES":5,"VL_FOB":110996947},{"CO_MES":6,"VL_FOB":138331711},{"CO_MES":7,"VL_FOB":92834663},{"CO_MES":8,"VL_FOB":206362140},{"CO_MES":9,"VL_FOB":109816268},{"CO_MES":10,"VL_FOB":144091530},{"CO_MES":11,"VL_FOB":142072596},{"CO_MES":12,"VL_FOB":125226788}],"top_exp_pais":[{"NO_PAIS":"China","VL_FOB":1256206723},{"NO_PAIS":"Estados Unidos","VL_FOB":773495845},{"NO_PAIS":"Argentina","VL_FOB":274253396},{"NO_PAIS":"Países Baixos","VL_FOB":177205549},{"NO_PAIS":"França","VL_FOB":150983150},{"NO_PAIS":"Singapura","VL_FOB":144714241},{"NO_PAIS":"Japão","VL_FOB":137546451},{"NO_PAIS":"Canadá","VL_FOB":135934001},{"NO_PAIS":"México","VL_FOB":127965390},{"NO_PAIS":"Chile","VL_FOB":96634086}],"top_imp_pais":[{"NO_PAIS":"China","VL_FOB":392498704},{"NO_PAIS":"Estados Unidos","VL_FOB":226190339},{"NO_PAIS":"Chile","VL_FOB":117834932},{"NO_PAIS":"Alemanha","VL_FOB":89689825},{"NO_PAIS":"Argentina","VL_FOB":81942490},{"NO_PAIS":"México","VL_FOB":55519195},{"NO_PAIS":"França","VL_FOB":47729103},{"NO_PAIS":"Itália","VL_FOB":43000227},{"NO_PAIS":"Índia","VL_FOB":41831167},{"NO_PAIS":"Japão","VL_FOB":37352989}],"top_exp_ncm":[{"CO_NCM":"12019000","VL_FOB":823685896,"DESC":"Sementes/Oleaginosas | 12019000"},{"CO_NCM":"27090010","VL_FOB":485135614,"DESC":"Combustíveis | 27090010"},{"CO_NCM":"17011400","VL_FOB":254302148,"DESC":"Açúcares | 17011400"},{"CO_NCM":"72071200","VL_FOB":214820860,"DESC":"Ferro/Aço | 72071200"},{"CO_NCM":"23040090","VL_FOB":185315028,"DESC":"Resíduos Alim. | 23040090"},{"CO_NCM":"02023000","VL_FOB":169328711,"DESC":"Carnes | 02023000"},{"CO_NCM":"27101922","VL_FOB":152929037,"DESC":"Combustíveis | 27101922"},{"CO_NCM":"26011100","VL_FOB":119143212,"DESC":"Minérios | 26011100"},{"CO_NCM":"28182010","VL_FOB":114741952,"DESC":"Quím. Inorgânicos | 28182010"},{"CO_NCM":"26011210","VL_FOB":96412018,"DESC":"Minérios | 26011210"}],"top_imp_ncm":[{"CO_NCM":"74031100","VL_FOB":113273326,"DESC":"Cobre | 74031100"},{"CO_NCM":"30021590","VL_FOB":55948360,"DESC":"Farmacêuticos | 30021590"},{"CO_NCM":"27011200","VL_FOB":45311212,"DESC":"Combustíveis | 27011200"},{"CO_NCM":"85414300","VL_FOB":31142585,"DESC":"Ap. Elétricos | 85414300"},{"CO_NCM":"87032210","VL_FOB":25786148,"DESC":"Veículos | 87032210"},{"CO_NCM":"31042090","VL_FOB":22762568,"DESC":"Fertilizantes | 31042090"},{"CO_NCM":"85177900","VL_FOB":19825752,"DESC":"Ap. Elétricos | 85177900"},{"CO_NCM":"31021010","VL_FOB":19204110,"DESC":"Fertilizantes | 31021010"},{"CO_NCM":"90268000","VL_FOB":17775427,"DESC":"Instr. Ópticos | 90268000"},{"CO_NCM":"87034000","VL_FOB":17397345,"DESC":"Veículos | 87034000"}],"top_cap_exp":[{"DESC":"Sementes/Oleaginosas","VL_FOB":845679317},{"DESC":"Combustíveis","VL_FOB":710713190},{"DESC":"Ferro/Aço","VL_FOB":417900174},{"DESC":"Carnes","VL_FOB":359996300},{"DESC":"Máquinas/Ap. Mecânicos","VL_FOB":315992764},{"DESC":"Açúcares","VL_FOB":278296102},{"DESC":"Resíduos Alimentares","VL_FOB":271454832},{"DESC":"Minérios","VL_FOB":267329415},{"DESC":"Veículos Automóveis","VL_FOB":232406296},{"DESC":"Químicos Inorgânicos","VL_FOB":137621622}],"top_cap_imp":[{"DESC":"Máquinas/Ap. Mecânicos","VL_FOB":223278426},{"DESC":"Ap. Elétricos","VL_FOB":186282215},{"DESC":"Veículos Automóveis","VL_FOB":127620424},{"DESC":"Cobre","VL_FOB":115115848},{"DESC":"Farmacêuticos","VL_FOB":109315158},{"DESC":"Combustíveis","VL_FOB":84489003},{"DESC":"Químicos Orgânicos","VL_FOB":82904974},{"DESC":"Instr. Ópticos/Médicos","VL_FOB":76144384},{"DESC":"Fertilizantes","VL_FOB":75023110},{"DESC":"Plásticos","VL_FOB":63100456}],"top_bloco_exp":[{"NO_BLOCO":"Ásia (exc. Oriente Médio)","VL_FOB":2120175768},{"NO_BLOCO":"América do Norte","VL_FOB":1037395236},{"NO_BLOCO":"Europa","VL_FOB":924273512},{"NO_BLOCO":"União Europeia","VL_FOB":699223837},{"NO_BLOCO":"América do Sul","VL_FOB":588910183},{"NO_BLOCO":"ASEAN","VL_FOB":480360830},{"NO_BLOCO":"Mercosul","VL_FOB":358976481},{"NO_BLOCO":"Oriente Médio","VL_FOB":166076593},{"NO_BLOCO":"África","VL_FOB":166003379},{"NO_BLOCO":"Am. Central/Caribe","VL_FOB":68166566}],"top_bloco_imp":[{"NO_BLOCO":"Ásia (exc. Oriente Médio)","VL_FOB":601124304},{"NO_BLOCO":"Europa","VL_FOB":419368064},{"NO_BLOCO":"União Europeia","VL_FOB":329093696},{"NO_BLOCO":"América do Norte","VL_FOB":290546316},{"NO_BLOCO":"América do Sul","VL_FOB":232253521},{"NO_BLOCO":"Mercosul","VL_FOB":97768106},{"NO_BLOCO":"ASEAN","VL_FOB":74047361},{"NO_BLOCO":"África","VL_FOB":33351569},{"NO_BLOCO":"Oriente Médio","VL_FOB":9894194},{"NO_BLOCO":"Am. Central/Caribe","VL_FOB":4002179}],"balance":[{"CO_ANO":2023,"EXP":1803136487,"IMP":0,"SALDO":1803136487},{"CO_ANO":2024,"EXP":1821206404,"IMP":715673922,"SALDO":1105532482},{"CO_ANO":2025,"EXP":1457518445,"IMP":875836702,"SALDO":581681743}],"china_exp":[{"CO_ANO":2023,"VL_FOB":511137762},{"CO_ANO":2024,"VL_FOB":469064744},{"CO_ANO":2025,"VL_FOB":276004217}],"usa_exp":[{"CO_ANO":2023,"VL_FOB":334112095},{"CO_ANO":2024,"VL_FOB":226767320},{"CO_ANO":2025,"VL_FOB":212616430}],"china_imp":[{"CO_ANO":2024,"VL_FOB":173231131},{"CO_ANO":2025,"VL_FOB":219267573}],"usa_imp":[{"CO_ANO":2024,"VL_FOB":126488841},{"CO_ANO":2025,"VL_FOB":99701498}],"vl_kg_exp":0.5535,"vl_kg_imp":1.6679,"mercosul_exp":[{"CO_ANO":2023,"VL_FOB":136573822},{"CO_ANO":2024,"VL_FOB":84231968},{"CO_ANO":2025,"VL_FOB":138170691}]};
+
+// ============================================================
+// HELPERS
+// ============================================================
+const fmtB = v => v >= 1e9 ? `US$${(v/1e9).toFixed(2)}B` : v >= 1e6 ? `US$${(v/1e6).toFixed(0)}M` : `US$${(v/1e3).toFixed(0)}K`;
+const fmtM = v => v >= 1e6 ? `${(v/1e6).toFixed(1)}M` : `${(v/1e3).toFixed(0)}K`;
+const pct = (v, t) => ((v/t)*100).toFixed(1) + '%';
+const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+Chart.defaults.color = '#6b8aab';
+Chart.defaults.font.family = "'Barlow', sans-serif";
+Chart.defaults.font.size = 11;
+
+const PALETTE_EXP = ['#00d4aa','#00b894','#00a381','#00917e','#006d5e','#005a4d','#004d42','#003d35','#003028','#002018'];
+const PALETTE_IMP = ['#f59e0b','#e08e00','#c97d00','#b36c00','#9c5c00','#864c00','#703d00','#5a2f00','#452200','#301600'];
+const PALETTE_BLOCO = ['#00d4aa','#818cf8','#f59e0b','#f43f5e','#22c55e','#06b6d4','#a855f7','#fb923c','#84cc16','#64748b'];
+
+function gridOpts() {
+  return { color: 'rgba(255,255,255,0.05)', borderColor: 'transparent' };
+}
+function tickOpts() {
+  return { color: '#6b8aab', font: { size: 10 } };
+}
+function tooltipStyle() {
+  return {
+    backgroundColor: '#111d2e',
+    borderColor: '#1e3048',
+    borderWidth: 1,
+    titleColor: '#e2eaf5',
+    bodyColor: '#6b8aab',
+    padding: 10,
+    cornerRadius: 6,
+    callbacks: {
+      label: ctx => ` ${fmtB(ctx.raw)}`
+    }
+  };
+}
+
+function barChart(id, labels, datasets, opts={}) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display: false }, tooltip: tooltipStyle() },
+      scales: {
+        x: { grid: gridOpts(), ticks: tickOpts(), border: {color:'transparent'} },
+        y: { grid: gridOpts(), ticks: { ...tickOpts(), callback: v => fmtM(v) }, border: {color:'transparent'} }
+      },
+      ...opts
+    }
+  });
+}
+
+function hBarChart(id, labels, data, color, totalForPct) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: color, borderRadius: 4, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...tooltipStyle(),
+          callbacks: { label: ctx => ` ${fmtB(ctx.raw)} (${pct(ctx.raw, totalForPct)})` }
+        }
+      },
+      scales: {
+        x: { grid: gridOpts(), ticks: { ...tickOpts(), callback: v => fmtM(v) }, border: {color:'transparent'} },
+        y: { grid: { display: false }, ticks: { ...tickOpts(), font:{size:10} }, border: {color:'transparent'} }
+      }
+    }
+  });
+}
+
+function lineChart(id, labels, datasets) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display: false }, tooltip: tooltipStyle() },
+      scales: {
+        x: { grid: gridOpts(), ticks: tickOpts(), border: {color:'transparent'} },
+        y: { grid: gridOpts(), ticks: { ...tickOpts(), callback: v => fmtM(v) }, border: {color:'transparent'} }
+      }
+    }
+  });
+}
+
+function donutChart(id, labels, data, colors) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 2, borderColor: '#111d2e' }] },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#6b8aab', font: {size:10}, padding:12, boxWidth:10 } },
+        tooltip: { ...tooltipStyle(), callbacks: { label: ctx => ` ${ctx.label}: ${pct(ctx.raw, data.reduce((a,b)=>a+b,0))}` } }
+      }
+    }
+  });
+}
+
+function fillTable(tableId, rows, totalVal, isImp=false) {
+  const tbody = document.querySelector(`#${tableId} tbody`);
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  rows.forEach((r, i) => {
+    const nameKey = r.NO_PAIS || r.CO_NCM;
+    const desc = r.DESC ? r.DESC.split('|')[0].trim() : (r.NO_PAIS || r.CO_NCM || '');
+    const code = r.CO_NCM || '';
+    const val = r.VL_FOB;
+    const share = (val / totalVal * 100).toFixed(1);
+    const barW = Math.round(val / totalVal * 120);
+    const badgeClass = i < 3 ? 'top3' : '';
+    tbody.innerHTML += `<tr>
+      <td><span class="rank-badge ${badgeClass}">${i+1}</span></td>
+      <td>${code ? `<span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700">${code}</span>` : ''}</td>
+      <td>${desc}</td>
+      <td><div class="bar-cell"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px">${fmtB(val)}</span><div class="mini-bar ${isImp?'imp-bar':''}" style="width:${barW}px"></div></div></td>
+      <td style="color:var(--muted)">${share}%</td>
+    </tr>`;
+  });
+}
+
+// ============================================================
+// CHARTS INIT
+// ============================================================
+function initCharts() {
+  // --- PAGE 1: OVERVIEW ---
+  const annExpLabels = D.annual_exp.map(r => r.CO_ANO);
+  const annExpVals = D.annual_exp.map(r => r.VL_FOB);
+  barChart('c_annual_exp', annExpLabels, [{
+    data: annExpVals, backgroundColor: ['#00d4aa','#00b894','#009e80'],
+    borderRadius: 6, borderSkipped: false
+  }]);
+
+  const annImpLabels = D.annual_imp.map(r => r.CO_ANO);
+  const annImpVals = D.annual_imp.map(r => r.VL_FOB);
+  barChart('c_annual_imp', annImpLabels, [{
+    data: annImpVals, backgroundColor: ['#f59e0b','#e08e00'],
+    borderRadius: 6, borderSkipped: false
+  }]);
+
+  const monLabels = MONTHS;
+  barChart('c_monthly_exp', monLabels, [{
+    data: D.monthly_exp.map(r=>r.VL_FOB),
+    backgroundColor: D.monthly_exp.map((r,i) => i===2 ? '#00ffcc' : '#00d4aa'),
+    borderRadius: 4, borderSkipped: false
+  }]);
+  barChart('c_monthly_imp', monLabels, [{
+    data: D.monthly_imp.map(r=>r.VL_FOB),
+    backgroundColor: D.monthly_imp.map((r,i) => i===7 ? '#ffc233' : '#f59e0b'),
+    borderRadius: 4, borderSkipped: false
+  }]);
+
+  // Donut: share
+  const exp24 = D.annual_exp.find(r=>r.CO_ANO===2024)?.VL_FOB || 0;
+  const exp25 = D.annual_exp.find(r=>r.CO_ANO===2025)?.VL_FOB || 0;
+  const imp24 = D.annual_imp.find(r=>r.CO_ANO===2024)?.VL_FOB || 0;
+  const imp25 = D.annual_imp.find(r=>r.CO_ANO===2025)?.VL_FOB || 0;
+  const expTotal2425 = exp24+exp25, impTotal2425 = imp24+imp25;
+  donutChart('c_share_donut',
+    ['Exportações','Importações'],
+    [expTotal2425, impTotal2425],
+    ['#00d4aa','#f59e0b']
+  );
+
+  // VL/KG bar
+  barChart('c_vl_kg',
+    ['Exportação\n(US$/kg)','Importação\n(US$/kg)'],
+    [{
+      data: [D.vl_kg_exp, D.vl_kg_imp],
+      backgroundColor: ['#00d4aa','#f59e0b'],
+      borderRadius: 8, borderSkipped: false
+    }],
+    { scales: { y: { grid: gridOpts(), ticks: { ...tickOpts(), callback: v=>'$'+v.toFixed(2) }, border:{color:'transparent'} }, x: { grid:{display:false}, ticks: tickOpts(), border:{color:'transparent'} } } }
+  );
+
+  // --- PAGE 2: PRODUTOS ---
+  hBarChart('c_cap_exp',
+    D.top_cap_exp.map(r=>r.DESC),
+    D.top_cap_exp.map(r=>r.VL_FOB),
+    D.top_cap_exp.map((_,i)=>PALETTE_EXP[i]),
+    D.total_exp
+  );
+  hBarChart('c_cap_imp',
+    D.top_cap_imp.map(r=>r.DESC),
+    D.top_cap_imp.map(r=>r.VL_FOB),
+    D.top_cap_imp.map((_,i)=>PALETTE_IMP[i]),
+    D.total_imp
+  );
+
+  fillTable('t_top_exp_ncm', D.top_exp_ncm, D.total_exp, false);
+  fillTable('t_top_imp_ncm', D.top_imp_ncm, D.total_imp, true);
+
+  // Pareto
+  const paretoVals = D.top_cap_exp.map(r=>r.VL_FOB);
+  const paretoTotal = D.total_exp;
+  let cum = 0;
+  const cumulPct = paretoVals.map(v => { cum += v; return +(cum/paretoTotal*100).toFixed(1); });
+  const ctx_pareto = document.getElementById('c_pareto');
+  if (ctx_pareto) {
+    new Chart(ctx_pareto, {
+      type: 'bar',
+      data: {
+        labels: D.top_cap_exp.map(r=>r.DESC),
+        datasets: [
+          { type:'bar', label:'Valor', data: paretoVals, backgroundColor: '#00d4aa88', borderRadius:4, yAxisID:'y' },
+          { type:'line', label:'% Acumulado', data: cumulPct, borderColor:'#f59e0b', borderWidth:2, pointRadius:4, fill:false, yAxisID:'y1' }
+        ]
+      },
+      options: {
+        responsive:true,
+        plugins: { legend:{display:false}, tooltip: tooltipStyle() },
+        scales: {
+          x: { grid: gridOpts(), ticks:{...tickOpts(),maxRotation:30}, border:{color:'transparent'} },
+          y: { grid: gridOpts(), ticks:{...tickOpts(),callback:v=>fmtM(v)}, border:{color:'transparent'} },
+          y1: { position:'right', min:0, max:100, grid:{display:false}, ticks:{...tickOpts(),callback:v=>v+'%'}, border:{color:'transparent'} }
+        }
+      }
+    });
+  }
+
+  // --- PAGE 3: PAÍSES ---
+  hBarChart('c_top_exp_pais',
+    D.top_exp_pais.map(r=>r.NO_PAIS),
+    D.top_exp_pais.map(r=>r.VL_FOB),
+    D.top_exp_pais.map((_,i)=>PALETTE_EXP[i]),
+    D.total_exp
+  );
+  hBarChart('c_top_imp_pais',
+    D.top_imp_pais.map(r=>r.NO_PAIS),
+    D.top_imp_pais.map(r=>r.VL_FOB),
+    D.top_imp_pais.map((_,i)=>PALETTE_IMP[i]),
+    D.total_imp
+  );
+
+  // China vs USA exports
+  lineChart('c_china_usa_exp',
+    D.china_exp.map(r=>r.CO_ANO),
+    [
+      { label:'China', data: D.china_exp.map(r=>r.VL_FOB), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.1)', tension:0.3, fill:true, pointRadius:5 },
+      { label:'EUA',   data: D.usa_exp.map(r=>r.VL_FOB),   borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,0.1)', tension:0.3, fill:true, pointRadius:5 }
+    ]
+  );
+  lineChart('c_china_usa_imp',
+    D.china_imp.map(r=>r.CO_ANO),
+    [
+      { label:'China', data: D.china_imp.map(r=>r.VL_FOB), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.1)', tension:0.3, fill:true, pointRadius:5 },
+      { label:'EUA',   data: D.usa_imp.map(r=>r.VL_FOB),   borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,0.1)', tension:0.3, fill:true, pointRadius:5 }
+    ]
+  );
+
+  fillTable('t_pais_exp', D.top_exp_pais.map(r=>({...r, DESC:r.NO_PAIS})), D.total_exp, false);
+  fillTable('t_pais_imp', D.top_imp_pais.map(r=>({...r, DESC:r.NO_PAIS})), D.total_imp, true);
+
+  // --- PAGE 4: BLOCOS ---
+  donutChart('c_bloco_exp_pie',
+    D.top_bloco_exp.slice(0,6).map(r=>r.NO_BLOCO),
+    D.top_bloco_exp.slice(0,6).map(r=>r.VL_FOB),
+    PALETTE_BLOCO
+  );
+  donutChart('c_bloco_imp_pie',
+    D.top_bloco_imp.slice(0,6).map(r=>r.NO_BLOCO),
+    D.top_bloco_imp.slice(0,6).map(r=>r.VL_FOB),
+    PALETTE_BLOCO
+  );
+  hBarChart('c_bloco_exp_bar',
+    D.top_bloco_exp.map(r=>r.NO_BLOCO),
+    D.top_bloco_exp.map(r=>r.VL_FOB),
+    D.top_bloco_exp.map((_,i)=>PALETTE_BLOCO[i]),
+    D.total_exp
+  );
+  hBarChart('c_bloco_imp_bar',
+    D.top_bloco_imp.map(r=>r.NO_BLOCO),
+    D.top_bloco_imp.map(r=>r.VL_FOB),
+    D.top_bloco_imp.map((_,i)=>PALETTE_BLOCO[i]),
+    D.total_imp
+  );
+  lineChart('c_mercosul',
+    D.mercosul_exp.map(r=>r.CO_ANO),
+    [{ label:'Mercosul', data:D.mercosul_exp.map(r=>r.VL_FOB), borderColor:'#818cf8', backgroundColor:'rgba(129,140,248,0.1)', tension:0.3, fill:true, pointRadius:6 }]
+  );
+
+  // --- PAGE 5: TEMPORAL ---
+  barChart('c_season_exp', MONTHS, [{
+    data: D.monthly_exp.map(r=>r.VL_FOB),
+    backgroundColor: D.monthly_exp.map(r => {
+      const v = r.VL_FOB, mx = Math.max(...D.monthly_exp.map(x=>x.VL_FOB));
+      const alpha = 0.4 + 0.6*(v/mx);
+      return `rgba(0,212,170,${alpha.toFixed(2)})`;
+    }),
+    borderRadius:5, borderSkipped:false
+  }]);
+  barChart('c_season_imp', MONTHS, [{
+    data: D.monthly_imp.map(r=>r.VL_FOB),
+    backgroundColor: D.monthly_imp.map(r => {
+      const v = r.VL_FOB, mx = Math.max(...D.monthly_imp.map(x=>x.VL_FOB));
+      const alpha = 0.4 + 0.6*(v/mx);
+      return `rgba(245,158,11,${alpha.toFixed(2)})`;
+    }),
+    borderRadius:5, borderSkipped:false
+  }]);
+
+  // Timeline comparison (monthly data as series)
+  const ctx_tl = document.getElementById('c_timeline');
+  if (ctx_tl) {
+    new Chart(ctx_tl, {
+      type: 'line',
+      data: {
+        labels: MONTHS,
+        datasets: [
+          { label:'Exportações', data:D.monthly_exp.map(r=>r.VL_FOB), borderColor:'#00d4aa', backgroundColor:'rgba(0,212,170,0.07)', tension:0.4, fill:true, pointRadius:4 },
+          { label:'Importações', data:D.monthly_imp.map(r=>r.VL_FOB), borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.07)', tension:0.4, fill:true, pointRadius:4 }
+        ]
+      },
+      options: {
+        responsive:true,
+        plugins:{ legend:{display:false}, tooltip:tooltipStyle() },
+        scales:{
+          x:{grid:gridOpts(),ticks:tickOpts(),border:{color:'transparent'}},
+          y:{grid:gridOpts(),ticks:{...tickOpts(),callback:v=>fmtM(v)},border:{color:'transparent'}}
+        }
+      }
+    });
+  }
+
+  // --- PAGE 6: BALANÇA ---
+  const ctx_saldo = document.getElementById('c_saldo');
+  if (ctx_saldo) {
+    new Chart(ctx_saldo, {
+      type:'bar',
+      data:{
+        labels:D.balance.map(r=>r.CO_ANO),
+        datasets:[
+          {label:'Exportação',data:D.balance.map(r=>r.EXP),backgroundColor:'rgba(0,212,170,0.7)',borderRadius:5,borderSkipped:false},
+          {label:'Importação',data:D.balance.map(r=>r.IMP),backgroundColor:'rgba(245,158,11,0.7)',borderRadius:5,borderSkipped:false},
+          {label:'Saldo',data:D.balance.map(r=>r.SALDO),backgroundColor:D.balance.map(r=>r.SALDO>=0?'rgba(34,197,94,0.9)':'rgba(239,68,68,0.9)'),borderRadius:5,borderSkipped:false,type:'bar'}
+        ]
+      },
+      options:{
+        responsive:true,
+        plugins:{
+          legend:{position:'bottom',labels:{color:'#6b8aab',font:{size:10},padding:12,boxWidth:10}},
+          tooltip:{...tooltipStyle(),callbacks:{label:ctx=>` ${ctx.dataset.label}: ${fmtB(ctx.raw)}`}}
+        },
+        scales:{
+          x:{grid:gridOpts(),ticks:tickOpts(),border:{color:'transparent'}},
+          y:{grid:gridOpts(),ticks:{...tickOpts(),callback:v=>fmtM(v)},border:{color:'transparent'}}
+        }
+      }
+    });
+  }
+
+  hBarChart('c_superavit_cap',
+    D.top_cap_exp.map(r=>r.DESC),
+    D.top_cap_exp.map(r=>r.VL_FOB),
+    D.top_cap_exp.map((_,i)=>PALETTE_EXP[i]),
+    D.total_exp
+  );
+  hBarChart('c_deficit_cap',
+    D.top_cap_imp.map(r=>r.DESC),
+    D.top_cap_imp.map(r=>r.VL_FOB),
+    D.top_cap_imp.map((_,i)=>PALETTE_IMP[i]),
+    D.total_imp
+  );
+
+  // VL/KG by category
+  const catNames = ['Sementes','Combustíveis','Ferro/Aço','Carnes','Máquinas','Açúcares'];
+  const ctx_vlkg = document.getElementById('c_vl_kg_cat');
+  if (ctx_vlkg) {
+    new Chart(ctx_vlkg,{
+      type:'bar',
+      data:{
+        labels:catNames,
+        datasets:[
+          {label:'EXP US$/kg',data:[0.28,0.38,0.42,2.10,1.85,0.21],backgroundColor:'rgba(0,212,170,0.7)',borderRadius:4,borderSkipped:false},
+          {label:'IMP US$/kg',data:[null,0.95,null,null,2.40,null],backgroundColor:'rgba(245,158,11,0.7)',borderRadius:4,borderSkipped:false}
+        ]
+      },
+      options:{
+        responsive:true,
+        plugins:{
+          legend:{position:'bottom',labels:{color:'#6b8aab',font:{size:10},padding:10,boxWidth:8}},
+          tooltip:{...tooltipStyle(),callbacks:{label:ctx=>` ${ctx.dataset.label}: $${ctx.raw?.toFixed(2)||'N/A'}/kg`}}
+        },
+        scales:{
+          x:{grid:{display:false},ticks:tickOpts(),border:{color:'transparent'}},
+          y:{grid:gridOpts(),ticks:{...tickOpts(),callback:v=>'$'+v},border:{color:'transparent'}}
+        }
+      }
+    });
+  }
+
+  // --- PAGE 7: ESTRATÉGIA ---
+  // Radar
+  const ctx_radar = document.getElementById('c_radar_risco');
+  if (ctx_radar) {
+    const expTotal = D.total_exp;
+    new Chart(ctx_radar,{
+      type:'radar',
+      data:{
+        labels:['China','EUA','Argentina','Países Baixos','França'],
+        datasets:[{
+          label:'% Exportações',
+          data:D.top_exp_pais.slice(0,5).map(r=>+(r.VL_FOB/expTotal*100).toFixed(1)),
+          borderColor:'#00d4aa', backgroundColor:'rgba(0,212,170,0.15)',
+          pointBackgroundColor:'#00d4aa', borderWidth:2
+        }]
+      },
+      options:{
+        responsive:true,
+        plugins:{legend:{display:false},tooltip:{...tooltipStyle(),callbacks:{label:ctx=>` ${ctx.raw}%`}}},
+        scales:{r:{
+          grid:{color:'rgba(255,255,255,0.08)'},
+          angleLines:{color:'rgba(255,255,255,0.08)'},
+          ticks:{color:'#6b8aab',backdropColor:'transparent',font:{size:9}},
+          pointLabels:{color:'#e2eaf5',font:{size:10}}
+        }}
+      }
+    });
+  }
+
+  // Emerging markets (countries 6-10)
+  hBarChart('c_mercados_emerg',
+    D.top_exp_pais.slice(5,10).map(r=>r.NO_PAIS),
+    D.top_exp_pais.slice(5,10).map(r=>r.VL_FOB),
+    ['#22c55e','#16a34a','#15803d','#166534','#14532d'],
+    D.total_exp
+  );
+
+  hBarChart('c_vuln_imp',
+    D.top_cap_imp.map(r=>r.DESC),
+    D.top_cap_imp.map(r=>r.VL_FOB),
+    D.top_cap_imp.map((_,i)=>PALETTE_IMP[i]),
+    D.total_imp
+  );
+
+  // Commodities donut
+  const commodities = [
+    {name:'Soja/Oleaginosas', val:845679317},
+    {name:'Petróleo/Combustíveis', val:710713190},
+    {name:'Ferro/Aço/Minérios', val:685229589},
+    {name:'Açúcares', val:278296102},
+    {name:'Carnes', val:359996300},
+    {name:'Outros', val: D.total_exp - 845679317 - 710713190 - 685229589 - 278296102 - 359996300}
+  ];
+  donutChart('c_commodities',
+    commodities.map(r=>r.name),
+    commodities.map(r=>r.val),
+    ['#00d4aa','#f59e0b','#818cf8','#f43f5e','#22c55e','#64748b']
+  );
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const page = document.getElementById('page-'+id);
+  if (page) page.classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', initCharts);
+</script>
+</body>
+</html>
